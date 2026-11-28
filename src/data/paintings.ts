@@ -24,8 +24,12 @@ export interface Painting {
       so swapping a file means changing it in this one place. */
   image: PaintingImage;
   /** width / height of the source image. Records the work's proportions; the
-      gallery tiles are square and contain the image, so it drives no layout. */
+      gallery tiles are square and cover-crop the image, so it drives no layout. */
   aspectRatio: string;
+  /** `object-position` for the square grid card, which crops the painting to
+      cover it. Steers which slice is kept, e.g. 'center top' to keep a face.
+      Omit for the default centre crop. The rotunda and lightbox never crop. */
+  imagePosition?: string;
   /** Hangs on the rotating hero wall. All seven works are currently marked. */
   featuredInHero?: boolean;
   /** Close-up photos shown after the full painting in the lightbox strip.
@@ -43,8 +47,9 @@ const DETAILS = '/images/paintings/details';
 
 // Adding a painting: from one photo cropped to the canvas edges, export
 // public/paintings/<id>-full.webp (2400px long side) and <id>-medium.webp
-// (900px), then add one entry here. Becoming follows this; the other six still
-// point at their older shop photos until new ones replace them. Order below is the order on the wall; every painting gets an
+// (900px), then add one entry here. Becoming, Blue Whisper and The Truth follow
+// this; the other four still point at their older shop photos until new ones
+// replace them. Order below is the order on the wall; every painting gets an
 // identically sized tile, so position carries no emphasis.
 export const paintings: Painting[] = [
   {
@@ -78,12 +83,14 @@ export const paintings: Painting[] = [
     status: 'available',
     description: 'Painted in one sitting, then left alone.',
     image: {
-      full: '/paintings/the-truth-full.jpg',
-      medium: '/paintings/the-truth.webp',
+      full: '/paintings/the-truth-full.webp',
+      medium: '/paintings/the-truth-medium.webp',
     },
-    aspectRatio: '3 / 4',
+    aspectRatio: '2315 / 3148',
+    // The square card would otherwise cut through her halo and forehead.
+    imagePosition: 'center top',
     featuredInHero: true,
-    // TEST: stand-in crops of the 1600px shop photo; soft until real close-ups replace them.
+    // TEST: stand-in crops of the old 1600px shop photo; soft until real close-ups replace them.
     details: [
       `${DETAILS}/the-truth-detail-1.webp`,
       `${DETAILS}/the-truth-detail-2.webp`,

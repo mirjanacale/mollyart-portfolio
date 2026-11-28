@@ -39,6 +39,7 @@ export function PaintingCard({ painting, revealDelay, onOpen }: PaintingCardProp
             alt={painting.title}
             loading="lazy"
             className={loaded ? 'is-loaded' : undefined}
+            style={painting.imagePosition ? { objectPosition: painting.imagePosition } : undefined}
             onLoad={() => setLoaded(true)}
             onError={() => {
               setFailed(true);
