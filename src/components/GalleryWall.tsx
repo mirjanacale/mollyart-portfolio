@@ -37,13 +37,13 @@ function WallPainting({ painting, className, style, onOpen, onFocus }: WallPaint
         // No aspect-ratio here: the frame is a fixed square and the painting
         // is contained inside it, matted by the frame's parchment ground.
         <img
-          src={painting.src}
+          src={painting.image.medium}
           alt={painting.title}
           draggable={false}
           onError={() => {
             setFailed(true);
             if (import.meta.env.DEV) {
-              console.error(`Wall image failed to load: ${painting.src}`);
+              console.error(`Wall image failed to load: ${painting.image.medium}`);
             }
           }}
         />

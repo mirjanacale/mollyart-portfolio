@@ -1,11 +1,10 @@
 import { MOLLAVIE_URL } from '../data/site';
+import { Logo } from './Logo';
 
 export function Header() {
   return (
     <header className="site-header">
-      <a className="wordmark" href="#top">
-        MollyArt
-      </a>
+      <Logo />
       <nav aria-label="Main">
         <a href="#paintings">Gallery</a>
         <a href={MOLLAVIE_URL} target="_blank" rel="noopener noreferrer">

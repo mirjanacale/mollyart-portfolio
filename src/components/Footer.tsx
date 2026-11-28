@@ -1,10 +1,11 @@
 import { projects } from '../data/projects';
 import { CONTACT_EMAIL, INSTAGRAM_URL } from '../data/site';
+import { Logo } from './Logo';
 
 export function Footer() {
   return (
     <footer className="site-footer">
-      <span className="footer-wordmark">MollyArt</span>
+      <Logo align="center" />
       <nav className="footer-links" aria-label="Molly's projects">
         {projects.map((project) =>
           project.url !== null ? (

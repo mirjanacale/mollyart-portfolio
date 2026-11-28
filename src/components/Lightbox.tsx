@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Painting } from '../data/paintings';
 import { MOLLAVIE_URL } from '../data/site';
+import { ZoomableImage } from './ZoomableImage';
+
+/** One view in the lightbox: the full painting, or one of its close-ups. */
+interface Shot {
+  src: string;
+  thumb: string;
+  alt: string;
+  label: string;
+}
 
 interface LightboxProps {
   paintings: Painting[];
@@ -32,12 +41,22 @@ function Dimensions({ size }: { size: Painting['size'] }) {
 export function Lightbox({ paintings, index, onClose, onNavigate }: LightboxProps) {
   const painting = paintings[index];
   const [fullFailed, setFullFailed] = useState<Record<string, boolean>>({});
+  // Any image (main, close-up or thumbnail) that failed to load, by URL.
+  const [broken, setBroken] = useState<Record<string, boolean>>({});
+  // Which view is showing, and for which painting.
+  const [active, setActive] = useState({ id: painting.id, index: 0 });
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const touchStartX = useRef<number | null>(null);
 
-  const goPrev = () => onNavigate((index - 1 + paintings.length) % paintings.length);
-  const goNext = () => onNavigate((index + 1) % paintings.length);
+  // Every way of changing painting comes through here, so each one opens on
+  // its full view, even a painting visited before.
+  const navigate = (next: number) => {
+    setActive({ id: paintings[next].id, index: 0 });
+    onNavigate(next);
+  };
+  const goPrev = () => navigate((index - 1 + paintings.length) % paintings.length);
+  const goNext = () => navigate((index + 1) % paintings.length);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -83,6 +102,38 @@ export function Lightbox({ paintings, index, onClose, onNavigate }: LightboxProp
   const showFullFailed = fullFailed[painting.id] === true;
   const sold = painting.status === 'sold';
 
+  const shots: Shot[] = [
+    {
+      src: showFullFailed ? painting.image.medium : painting.image.full,
+      thumb: painting.image.medium,
+      alt: painting.title,
+      label: 'Full painting',
+    },
+    ...(painting.details ?? []).map((src, i) => ({
+      src,
+      thumb: src,
+      alt: `${painting.title}, detail ${i + 1}`,
+      label: `Detail ${i + 1}`,
+    })),
+  ];
+  const activeIndex = active.id === painting.id ? Math.min(active.index, shots.length - 1) : 0;
+  const shot = shots[activeIndex];
+
+  const markBroken = (src: string) => {
+    setBroken((prev) => ({ ...prev, [src]: true }));
+    if (import.meta.env.DEV) console.error(`Lightbox image failed to load: ${src}`);
+  };
+
+  // The full image falls back to the grid image first; only if that fails
+  // too, or a close-up fails, does the stage show a message instead.
+  const onShotError = () => {
+    if (activeIndex === 0 && !showFullFailed) {
+      setFullFailed((prev) => ({ ...prev, [painting.id]: true }));
+    } else {
+      markBroken(shot.src);
+    }
+  };
+
   return (
     <div
       ref={dialogRef}
@@ -126,17 +177,40 @@ export function Lightbox({ paintings, index, onClose, onNavigate }: LightboxProp
           if (e.target === e.currentTarget) onClose();
         }}
       >
-        <img
-          key={painting.id}
-          className="lightbox-image"
-          src={showFullFailed ? painting.src : painting.fullSrc}
-          alt={painting.title}
-          onError={() => {
-            if (!showFullFailed) {
-              setFullFailed((prev) => ({ ...prev, [painting.id]: true }));
-            }
-          }}
-        />
+        <div className={`lightbox-media${shots.length > 1 ? ' has-views' : ''}`}>
+          {broken[shot.src] ? (
+            <p className="lightbox-missing">This image couldn't be loaded.</p>
+          ) : (
+            <ZoomableImage key={shot.src} src={shot.src} alt={shot.alt} onError={onShotError} />
+          )}
+
+          <p className="lightbox-hint">
+            <span className="lightbox-hint-mouse">Click to see the details</span>
+            <span className="lightbox-hint-touch">Pinch to zoom</span>
+          </p>
+
+          {shots.length > 1 && (
+            <ul className="lightbox-thumbs" aria-label="Views of this painting">
+              {shots.map((s, i) => (
+                <li key={s.src}>
+                  <button
+                    type="button"
+                    className={`lightbox-thumb${i === activeIndex ? ' is-active' : ''}`}
+                    aria-label={s.label}
+                    aria-pressed={i === activeIndex}
+                    onClick={() => setActive({ id: painting.id, index: i })}
+                  >
+                    {broken[s.thumb] ? (
+                      <span className="lightbox-thumb-fallback">{i === 0 ? 'Full' : i}</span>
+                    ) : (
+                      <img src={s.thumb} alt="" onError={() => markBroken(s.thumb)} />
+                    )}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
         <figcaption className="lightbox-text">
           <span className="lightbox-medium">{painting.medium}</span>
           <h2 className="lightbox-title">{painting.title}</h2>

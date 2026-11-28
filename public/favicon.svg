@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" rx="8" fill="#6B1F2E"/>
-  <text x="32" y="46" text-anchor="middle" font-family="Georgia, serif" font-size="40" font-style="italic" fill="#F6EFE3">M</text>
+  <!-- "M" from Cinzel Decorative 700, outlined: a favicon can't load web fonts. -->
+  <path transform="translate(32 33) scale(0.041 -0.041) translate(-532.5 -297)" fill="#e8c872" d="M-96 766Q-39 790 3 790Q45 790 77 782Q109 774 142.5 755.5Q176 737 205 710Q261 657 300 590L500 215L790 714H799L903 126Q927 -10 986 -90Q1045 -171 1148 -171Q1155 -171 1161 -171V-181Q1106 -196 1053 -196Q945 -196 856 -111Q770 -30 739 126L690 417L502 91Q464 28 463 -20H454L205 452L156 52Q153 29 176 15Q185 9 195 9H211V0H2V10H18Q44 10 64.5 25.5Q85 41 90 68L158 545Q113 625 55 687Q-10 757 -81 757Q-88 757 -94 756Z"/>
 </svg>

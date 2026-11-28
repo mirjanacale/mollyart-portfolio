@@ -20,9 +20,9 @@ export function PaintingCard({ painting, revealDelay, onOpen }: PaintingCardProp
       className="painting reveal"
       style={{ '--reveal-delay': `${revealDelay}ms` } as CSSProperties}
     >
-      {/* No aspect-ratio here: the frame is a fixed square and the painting is
-          contained inside it, matted by the frame's parchment ground — the same
-          treatment the hero rotunda gives its planes. */}
+      {/* No aspect-ratio here: the frame is a fixed square and the painting
+          covers it inside the parchment mount, so no bars ever show around it.
+          The lightbox shows the work uncropped. */}
       <button
         type="button"
         className="painting-frame"
@@ -35,7 +35,7 @@ export function PaintingCard({ painting, revealDelay, onOpen }: PaintingCardProp
           </span>
         ) : (
           <img
-            src={painting.src}
+            src={painting.image.medium}
             alt={painting.title}
             loading="lazy"
             className={loaded ? 'is-loaded' : undefined}
@@ -43,7 +43,7 @@ export function PaintingCard({ painting, revealDelay, onOpen }: PaintingCardProp
             onError={() => {
               setFailed(true);
               if (import.meta.env.DEV) {
-                console.error(`Painting image failed to load: ${painting.src}`);
+                console.error(`Painting image failed to load: ${painting.image.medium}`);
               }
             }}
           />

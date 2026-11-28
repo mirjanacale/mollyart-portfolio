@@ -1,5 +1,13 @@
 export type PaintingStatus = 'available' | 'sold';
 
+/** Two sizes from one photo, cropped to the painting's own edges. */
+export interface PaintingImage {
+  /** Lightbox: ~2400px on the long side, WebP ~80 */
+  full: string;
+  /** Rotunda, grid cards, lightbox thumbnail and fallback: ~900px, WebP ~75 */
+  medium: string;
+}
+
 export interface Painting {
   id: string;
   title: string;
@@ -12,24 +20,31 @@ export interface Painting {
   status: PaintingStatus;
   /** One line about the work, shown under the year in the lightbox */
   description: string;
-  /** Grid-size image (~800px, WebP) */
-  src: string;
-  /** Full-quality image for the lightbox */
-  fullSrc: string;
+  /** The painting's photos. Rotunda, grid and lightbox all read from here,
+      so swapping a file means changing it in this one place. */
+  image: PaintingImage;
   /** width / height of the source image. Records the work's proportions; the
       gallery tiles are square and contain the image, so it drives no layout. */
   aspectRatio: string;
   /** Hangs on the rotating hero wall. All seven works are currently marked. */
   featuredInHero?: boolean;
+  /** Close-up photos shown after the full painting in the lightbox strip.
+      Files live in public/images/paintings/details/, named
+      <id>-detail-1.webp, <id>-detail-2.webp, … Omit for no strip. */
+  details?: string[];
 }
+
+const DETAILS = '/images/paintings/details';
 
 // PLACEHOLDER COPY: every `size` and `description` below is a stand-in for
 // Mirjana to replace. Sizes are proportioned to each image's aspect ratio so
 // the layout reads correctly, but none of them are measured. Every `status`
 // is 'available' until she marks a sale.
 
-// Adding a painting: drop grid + full images into public/paintings/ and add
-// one entry here. Order below is the order on the wall; every painting gets an
+// Adding a painting: from one photo cropped to the canvas edges, export
+// public/paintings/<id>-full.webp (2400px long side) and <id>-medium.webp
+// (900px), then add one entry here. Becoming follows this; the other six still
+// point at their older shop photos until new ones replace them. Order below is the order on the wall; every painting gets an
 // identically sized tile, so position carries no emphasis.
 export const paintings: Painting[] = [
   {
@@ -40,10 +55,19 @@ export const paintings: Painting[] = [
     size: { width: 36, height: 30 },
     status: 'available',
     description: 'A figure caught mid-turn, halfway out of the colour behind her.',
-    src: '/paintings/becoming.webp',
-    fullSrc: '/paintings/becoming-full.jpg',
-    aspectRatio: '1600 / 1333',
+    image: {
+      full: '/paintings/becoming-full.webp',
+      medium: '/paintings/becoming-medium.webp',
+    },
+    aspectRatio: '6336 / 6472',
     featuredInHero: true,
+    // TEST: stand-in crops of the full photo (halo, damask dress, curls)
+    // until real close-up photos replace them.
+    details: [
+      `${DETAILS}/becoming-detail-1.webp`,
+      `${DETAILS}/becoming-detail-2.webp`,
+      `${DETAILS}/becoming-detail-3.webp`,
+    ],
   },
   {
     id: 'the-truth',
@@ -53,10 +77,17 @@ export const paintings: Painting[] = [
     size: { width: 24, height: 32 },
     status: 'available',
     description: 'Painted in one sitting, then left alone.',
-    src: '/paintings/the-truth.webp',
-    fullSrc: '/paintings/the-truth-full.jpg',
+    image: {
+      full: '/paintings/the-truth-full.jpg',
+      medium: '/paintings/the-truth.webp',
+    },
     aspectRatio: '3 / 4',
     featuredInHero: true,
+    // TEST: stand-in crops of the 1600px shop photo; soft until real close-ups replace them.
+    details: [
+      `${DETAILS}/the-truth-detail-1.webp`,
+      `${DETAILS}/the-truth-detail-2.webp`,
+    ],
   },
   {
     id: 'green-muse',
@@ -66,23 +97,41 @@ export const paintings: Painting[] = [
     size: { width: 36, height: 30 },
     status: 'available',
     description: 'The green kept moving until it settled where it wanted to be.',
-    src: '/paintings/green-muse.webp',
-    fullSrc: '/paintings/green-muse-full.jpg',
+    image: {
+      full: '/paintings/green-muse-full.jpg',
+      medium: '/paintings/green-muse.webp',
+    },
     aspectRatio: '1600 / 1333',
     featuredInHero: true,
+    // TEST: stand-in crops of the 1600px shop photo; soft until real close-ups replace them.
+    details: [
+      `${DETAILS}/green-muse-detail-1.webp`,
+      `${DETAILS}/green-muse-detail-2.webp`,
+      `${DETAILS}/green-muse-detail-3.webp`,
+    ],
   },
   {
     id: 'blue-whisper',
     title: 'Blue Whisper',
     year: 2025,
     medium: 'Acrylic on canvas',
-    size: { width: 30, height: 25 },
+    size: { width: 24, height: 32 },
     status: 'available',
     description: 'Quieter than the rest of the series, and deliberately so.',
-    src: '/paintings/blue-whisper.webp',
-    fullSrc: '/paintings/blue-whisper-full.jpg',
-    aspectRatio: '1600 / 1333',
+    // The photo is 1590 × 2135, under the 2400px target, so full is its native size.
+    image: {
+      full: '/paintings/blue-whisper-full.webp',
+      medium: '/paintings/blue-whisper-medium.webp',
+    },
+    aspectRatio: '1590 / 2135',
     featuredInHero: true,
+    // TEST: stand-in crops of the full photo (tile pattern, eyes, curls)
+    // until real close-up photos replace them.
+    details: [
+      `${DETAILS}/blue-whisper-detail-1.webp`,
+      `${DETAILS}/blue-whisper-detail-2.webp`,
+      `${DETAILS}/blue-whisper-detail-3.webp`,
+    ],
   },
   {
     id: 'one',
@@ -92,10 +141,15 @@ export const paintings: Painting[] = [
     size: { width: 30, height: 40 },
     status: 'available',
     description: 'A single figure, painted without a reference photo.',
-    src: '/paintings/one.webp',
-    fullSrc: '/paintings/one-full.jpg',
+    image: {
+      full: '/paintings/one-full.jpg',
+      medium: '/paintings/one.webp',
+    },
     aspectRatio: '3 / 4',
     featuredInHero: true,
+    // TEST: stand-in crops (curls, gold leaf); the source photo is low-res,
+    // so these are softer than real close-ups will be.
+    details: [`${DETAILS}/one-detail-1.webp`, `${DETAILS}/one-detail-2.webp`],
   },
   {
     id: 'freedom',
@@ -105,10 +159,18 @@ export const paintings: Painting[] = [
     size: { width: 32, height: 24 },
     status: 'available',
     description: 'The last canvas of the year, and the loosest.',
-    src: '/paintings/freedom.webp',
-    fullSrc: '/paintings/freedom-full.jpg',
+    image: {
+      full: '/paintings/freedom-full.jpg',
+      medium: '/paintings/freedom.webp',
+    },
     aspectRatio: '1600 / 1204',
     featuredInHero: true,
+    // TEST: stand-in crops of the 1600px shop photo; soft until real close-ups replace them.
+    details: [
+      `${DETAILS}/freedom-detail-1.webp`,
+      `${DETAILS}/freedom-detail-2.webp`,
+      `${DETAILS}/freedom-detail-3.webp`,
+    ],
   },
   {
     id: 'eyes-of-the-wild',
@@ -118,10 +180,18 @@ export const paintings: Painting[] = [
     size: { width: 36, height: 24 },
     status: 'available',
     description: 'Started as a study of an animal and ended somewhere else.',
-    src: '/paintings/eyes-of-the-wild.webp',
-    fullSrc: '/paintings/eyes-of-the-wild-full.jpg',
+    image: {
+      full: '/paintings/eyes-of-the-wild-full.jpg',
+      medium: '/paintings/eyes-of-the-wild.webp',
+    },
     aspectRatio: '3 / 2',
     featuredInHero: true,
+    // TEST: stand-in crops of the 1600px shop photo; soft until real close-ups replace them.
+    details: [
+      `${DETAILS}/eyes-of-the-wild-detail-1.webp`,
+      `${DETAILS}/eyes-of-the-wild-detail-2.webp`,
+      `${DETAILS}/eyes-of-the-wild-detail-3.webp`,
+    ],
   },
 ];
 

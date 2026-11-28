@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BackgroundPainting } from './components/BackgroundPainting';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { Gallery } from './components/Gallery';
@@ -14,6 +15,7 @@ export default function App() {
 
   return (
     <div id="top">
+      <BackgroundPainting />
       <Header />
       <main>
         <Hero onOpen={setLightboxIndex} />

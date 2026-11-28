@@ -6,17 +6,28 @@
   --burgundy: #6b1f2e;
   --burgundy-dark: #4c1420;
   --gold: #c9a227;
+  /* For the see-through header and footer only: --gold reads too dark on
+     them when light content shows through. This holds 4.5:1 as text and
+     3:1 as a focus ring there; the rest of the site keeps --gold. */
+  --gold-light: #e8c872;
   --brown: #8a6d3b;
   /* Deeper brown for small uppercase text: plain --brown lands at 4.24:1 on
-     parchment, just under the 4.5:1 WCAG AA needs at these sizes. */
-  --brown-deep: #6b542b;
+     parchment, just under the 4.5:1 WCAG AA needs at these sizes. This and
+     --ink-soft are a shade darker again for the painting layer behind the
+     page; small text in these colours should sit on a reading panel or a
+     solid card, where they measure 6.4:1 or better. */
+  --brown-deep: #5d4925;
   --pink: #d4537e;
   --green: #639922;
   --ink: #2e1c1e;
-  --ink-soft: #6d5a53;
+  --ink-soft: #584843;
 
   --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
   --font-body: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+  /* The logo lockup only, never headings or body. */
+  --font-logo: 'Cinzel Decorative', 'Cormorant Garamond', Georgia, serif;
+  --font-logo-name: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+  --logo-cream: #e8d9b4;
 
   --content-width: 1280px;
 
@@ -35,16 +46,22 @@
   box-sizing: border-box;
 }
 
+/* The ground is stacked, bottom to top: parchment on html, the scroll tint
+   (body::before), the painting layer (.bg-painting), then the paper grain on
+   body's own box. html has to hold the parchment for that to work: if body
+   held it, body's whole background, grain included, would move to the canvas
+   and the fixed layers would paint over the grain. */
 html {
   scroll-behavior: smooth;
+  background-color: var(--parchment);
 }
 
 /* Paper grain: desaturated fractal noise generated inline, no image file.
-   Tiled at 180px with stitchTiles so there's no visible seam. Felt, not seen. */
+   Tiled at 180px with stitchTiles so there's no visible seam. Felt, not seen,
+   and held at 3% so it doesn't wash out the painting layer underneath. */
 body {
   margin: 0;
-  background-color: var(--parchment);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23paper)' opacity='0.06'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23paper)' opacity='0.03'/%3E%3C/svg%3E");
   color: var(--ink);
   font-family: var(--font-body);
   font-size: 1.0625rem;
@@ -52,21 +69,104 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Painting layer (BackgroundPainting): the three-women painting behind the
+   whole page, including the see-through header and footer. Fixed at
+   z-index -1, after the tint in the tree, so it paints over the tint; the
+   grain on body still lands on top.
+
+   Three stacked layers, drifting together:
+   - soft: the painting blurred, the base everything fades into;
+   - sharp: the painting itself, masked to a sharp centre that dissolves into
+     the soft copy towards the edges;
+   - warm: a gold wash multiplied over both.
+   The group's opacity isolates it, so the multiply only tints the painting,
+   never the parchment ground behind.
+
+   inset: 0 is enough: the 1.15 scale leaves 7.5% of overhang on every side
+   and the drift uses at most 3% × 1.15. The soft copy's blur fades its own
+   outer ~21px (3σ at 6px, scaled); keep that blur at 6px or under, or its
+   edges come into view at narrow widths.
+
+   The WebP is 3200px wide, so it isn't upscaled on common screens up to
+   2560 wide or on 3× phones. */
+.bg-painting {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.85;
+  transform: scale(1.15);
+}
+
+/* Sized to the large viewport where supported, so iOS's collapsing URL bar
+   can't open a strip at the bottom. Without lvh, inset: 0 above still holds. */
+@supports (height: 100lvh) {
+  .bg-painting {
+    bottom: auto;
+    height: 100lvh;
+  }
+}
+
+/* Both copies share one box, image, crop and vintage grade, so the sharp
+   centre sits exactly over its blurred double. 50% 85% favours the gold
+   damask dress and the burgundy crosshatch over the faces. */
+.bg-painting-soft,
+.bg-painting-sharp {
+  position: absolute;
+  inset: 0;
+  background: url('/bg-painting.webp') 50% 85% / cover no-repeat;
+  filter: sepia(0.4) saturate(1.15) contrast(1.05) brightness(0.95);
+}
+
+/* On a portrait screen, cover fits the painting's full height and the central
+   face rises over the rotunda. Zooming to 160% of the height, anchored to the
+   bottom, pushes the faces off the top and keeps the dress and crosshatch. */
+@media (max-aspect-ratio: 1 / 1) {
+  .bg-painting-soft,
+  .bg-painting-sharp {
+    background-size: auto 160%;
+    background-position: 50% 100%;
+  }
+}
+
+.bg-painting-soft {
+  filter: sepia(0.4) saturate(1.15) contrast(1.05) brightness(0.95) blur(6px);
+}
+
+.bg-painting-sharp {
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 50%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 50%, transparent 100%);
+}
+
+.bg-painting-warm {
+  position: absolute;
+  inset: 0;
+  background: rgba(201, 162, 39, 0.12);
+  mix-blend-mode: multiply;
+}
+
+/* A slow circular drift. Reduced motion keeps the still, scaled layer above. */
+@media (prefers-reduced-motion: no-preference) {
+  .bg-painting {
+    animation: bgDrift 40s ease-in-out infinite;
+    will-change: transform;
+  }
+}
+
+@keyframes bgDrift {
+  0%   { transform: scale(1.15) translate(0, 0); }
+  25%  { transform: scale(1.15) translate(2%, 1.5%); }
+  50%  { transform: scale(1.15) translate(0, 3%); }
+  75%  { transform: scale(1.15) translate(-2%, 1.5%); }
+  100% { transform: scale(1.15) translate(0, 0); }
+}
+
 /* Scroll tint: the ground warms toward a gold-washed paper as the page goes
    down, done by the time About is in view. The tint is a fixed layer at
-   z-index -1; html takes over the parchment so the body paints its grain on
-   its own box, which sits above that layer, so the grain stays on top and scrolls
-   with the page. No support or reduced motion: the plain ground above. */
+   z-index -1 under the grain, so the grain stays on top and scrolls with the
+   page. No support or reduced motion: the plain ground above. */
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
-    html {
-      background-color: var(--parchment);
-    }
-
-    body {
-      background-color: transparent;
-    }
-
     body::before {
       content: '';
       position: absolute;
@@ -129,6 +229,18 @@ section {
   margin-bottom: 3rem;
 }
 
+/* Reading panels: a soft parchment backing so text keeps its contrast over
+   the painting layer. Each one hugs its text and bleeds 24px outward, so the
+   words themselves stay on the column's left edge, in line with the grid. */
+.section-heading,
+.about-text {
+  width: fit-content;
+  margin-inline: -24px;
+  padding: 24px;
+  background: rgba(246, 239, 227, 0.75);
+  border-radius: 4px;
+}
+
 .section-heading h2 {
   font-size: clamp(2.2rem, 4.5vw, 3.2rem);
   line-height: 1.1;
@@ -187,18 +299,92 @@ section {
      right edges as `main`'s 1280px column — otherwise past 1328px the wordmark
      drifts out to the window edge while the gallery below it starts 70px+ in. */
   padding: 0.75rem max(1.5rem, calc((100% - var(--content-width)) / 2 + 1.5rem));
-  /* Burgundy like the footer, so the page is framed top and bottom. */
-  background: var(--burgundy);
+  /* Burgundy like the footer, so the page is framed top and bottom, but let
+     through enough for the painting layer to glow behind it. 92%, not less:
+     the logo's darkest gold (#b8922a) holds 3:1 here even over white; at 85%
+     it fell to 2.7:1 where the light parts of the painting show through. */
+  background: rgba(107, 31, 46, 0.92);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
 }
 
-.wordmark {
-  font-family: var(--font-display);
-  font-size: 1.7rem;
-  font-weight: 700;
-  color: var(--parchment);
+/* ---------- Logo lockup (header and footer) ---------- */
+
+.logo {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.25rem 0;
   text-decoration: none;
-  padding: 0.35rem 0;
+  border-radius: 2px;
+  outline: none;
+}
+
+.logo--center {
+  align-items: center;
+}
+
+.logo:focus-visible {
+  outline: 3px solid var(--gold-light);
+  outline-offset: 4px;
+}
+
+/* background-clip: text only paints inside the element's box, and with
+   line-height 1 Cinzel Decorative's swashes (the M's tail, the y) reach past
+   it. The padding grows the painted box; the negative margin takes the
+   extra space back out of the layout. */
+.logo-mark {
+  display: block;
+  padding: 0.12em 0.14em 0.22em;
+  margin: -0.12em -0.14em -0.22em;
+  font-family: var(--font-logo);
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1;
+  background: linear-gradient(100deg, #b8922a 0%, #e8c872 22%, #fff3c4 32%, #c9a227 45%, #b8922a 62%, #e8c872 80%, #c9a227 100%);
+  background-size: 250% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.35));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .logo-mark {
+    animation: logoShine 6s ease-in-out infinite;
+  }
+}
+
+@keyframes logoShine {
+  0%,
+  100% {
+    background-position: 100% 0;
+  }
+  50% {
+    background-position: 0 0;
+  }
+}
+
+/* The trailing letter-spacing after the last E would push a centred name
+   off-centre; the negative right margin cancels it. */
+.logo-name {
+  display: block;
+  margin: 8px -0.32em 0 0;
+  font-family: var(--font-logo-name);
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--logo-cream);
+}
+
+@media (min-width: 768px) {
+  .logo-mark {
+    font-size: 36px;
+  }
 }
 
 .site-header nav {
@@ -223,11 +409,11 @@ section {
 
 .site-header nav a:hover,
 .site-header nav a:focus-visible {
-  color: var(--gold);
+  color: var(--gold-light);
 }
 
 .site-header nav a:focus-visible {
-  outline: 3px solid var(--gold);
+  outline: 3px solid var(--gold-light);
   outline-offset: -2px;
   border-radius: 2px;
 }
@@ -373,8 +559,14 @@ section {
   line-height: 1.25;
 }
 
+/* Same reading panel as the section headings, with tighter padding to suit a
+   one-line label; centred under the rotunda. */
 .wall-hint {
-  margin: 1.4rem 0 0;
+  width: fit-content;
+  margin: 1.4rem auto 0;
+  padding: 0.5rem 1rem;
+  background: rgba(246, 239, 227, 0.75);
+  border-radius: 4px;
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.16em;
@@ -382,19 +574,25 @@ section {
   color: var(--brown-deep);
 }
 
+/* On the same reading panel as the hint: bare, it drops to ~2.3:1 over the
+   painting layer. The gold rule moves from a border to the underline so the
+   panel's rounded corners don't bend it. */
 .hero-cta {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   margin-top: 0.4rem;
-  padding: 0 0.5rem;
+  padding: 0 1rem;
+  background: rgba(246, 239, 227, 0.75);
+  border-radius: 4px;
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--burgundy);
-  text-decoration: none;
-  border-bottom: 1px solid var(--gold);
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 6px;
 }
 
 .hero-cta:hover {
@@ -511,12 +709,18 @@ section {
   }
 }
 
+/* The whole card is solid parchment, label included, so the caption reads on
+   its own ground rather than over the painting layer. The shared shadow wraps
+   the card, not just the mount. */
 .painting {
   margin: 0;
+  background: var(--parchment-deep);
+  box-shadow: var(--shadow-painting);
 }
 
-/* Fixed square regardless of the painting's proportions: the work is contained
-   inside on a parchment mount rather than setting the tile's shape. */
+/* Fixed square regardless of the painting's proportions. The painting covers
+   the square inside an even parchment mount, so nothing but the mount shows
+   around it; the lightbox shows the whole work uncropped. */
 .painting-frame {
   display: block;
   width: 100%;
@@ -525,7 +729,6 @@ section {
   border: none;
   background: var(--parchment-deep);
   cursor: zoom-in;
-  box-shadow: var(--shadow-painting);
 }
 
 .painting-frame:focus-visible {
@@ -536,7 +739,7 @@ section {
 .painting-frame img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   opacity: 0;
   transition: opacity 400ms ease-out;
 }
@@ -567,10 +770,12 @@ section {
   text-align: center;
 }
 
+/* No top padding: the mount's own 1rem already separates painting and label,
+   and the side padding lines the text up with the painting's edge. */
 .painting figcaption {
   display: flex;
   flex-direction: column;
-  margin-top: 1rem;
+  padding: 0 1rem 1.25rem;
 }
 
 .painting-medium {
@@ -618,16 +823,164 @@ section {
   overscroll-behavior: contain;
 }
 
-/* Capped at half the screen so the title is in view before any scrolling. */
-.lightbox-image {
+/* The painting, its hint and the views strip. On phone and tablet the
+   painting runs the full width of the screen, with the text below. */
+.lightbox-media {
   flex-shrink: 0;
-  align-self: center;
-  max-width: 100%;
-  max-height: 50vh;
-  max-height: 50dvh;
-  width: auto;
-  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin-inline: -1rem;
+  /* Height kept back from the painting for everything else on screen: the
+     padding or top bar, the hint and, with close-ups, the strip. 220px is
+     deliberately generous, so scrollbars, zoomed text or browser zoom still
+     can't push the strip off the bottom. */
+  --lightbox-reserve: 120px;
+  /* Centred in the scroll column when there's room; auto margins collapse
+     to nothing when there isn't, so the top is never cut off. */
+  margin-top: auto;
+}
+
+.lightbox-media.has-views {
+  --lightbox-reserve: 220px;
+}
+
+/* The zoom window: it clips the scaled image to the painting's own box. */
+.lightbox-stage {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: hidden;
+  cursor: zoom-in;
   box-shadow: var(--shadow-painting);
+  /* Vertical scrolling still works over the image; pinch and double-tap are ours. */
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lightbox-stage.is-zoomed {
+  cursor: zoom-out;
+  touch-action: none;
+}
+
+.lightbox-stage:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* Full width; tall paintings stop short of the reserve so the strip below
+   stays on screen even on a small phone. */
+.lightbox-stage img {
+  display: block;
+  width: 100%;
+  max-height: min(75vh, calc(100vh - var(--lightbox-reserve)));
+  max-height: min(75svh, calc(100svh - var(--lightbox-reserve)));
+  object-fit: contain;
+  transform-origin: 0 0;
+  transition: transform 200ms ease-out;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Fingers and the image move together: no easing to lag behind them. */
+.lightbox-stage.is-gesturing img {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lightbox-stage img {
+    transition: none;
+  }
+}
+
+.lightbox-missing {
+  margin: 0;
+  padding: 4rem 1rem;
+  font-style: italic;
+  color: color-mix(in srgb, var(--parchment) 72%, transparent);
+  text-align: center;
+}
+
+/* One hint per input: the touch wording unless there's a real mouse. */
+.lightbox-hint {
+  margin: 0;
+  padding-inline: 1rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--parchment) 72%, transparent);
+}
+
+.lightbox-hint-mouse {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lightbox-hint-mouse {
+    display: inline;
+  }
+
+  .lightbox-hint-touch {
+    display: none;
+  }
+}
+
+/* Views strip: the full painting, then its close-ups. The block padding
+   leaves room for the rings, which the scroll box would otherwise clip. */
+.lightbox-thumbs {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 100%;
+  margin: 0;
+  padding: 6px 1rem;
+  list-style: none;
+  overflow-x: auto;
+}
+
+.lightbox-thumb {
+  display: block;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  background: rgba(246, 239, 227, 0.12);
+  cursor: pointer;
+  opacity: 0.65;
+  transition: opacity 150ms ease-out;
+}
+
+.lightbox-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lightbox-thumb:hover {
+  opacity: 1;
+}
+
+/* Active and focused rings differ, so both read when they land together. */
+.lightbox-thumb.is-active {
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--gold);
+}
+
+.lightbox-thumb:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--parchment);
+  outline-offset: 4px;
+}
+
+.lightbox-thumb-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 0.75rem;
+  color: var(--parchment);
 }
 
 .lightbox-text {
@@ -637,6 +990,8 @@ section {
   align-self: center;
   width: 100%;
   max-width: 36rem;
+  /* The other half of the media column's centring. */
+  margin-bottom: auto;
   color: var(--parchment);
 }
 
@@ -754,27 +1109,50 @@ section {
    A long description scrolls inside its own column; the painting stays put.
    The side padding keeps the content clear of the fixed arrows. */
 @media (min-width: 1024px) {
+  /* Centred with auto margins rather than align-items: center, which cuts
+     off the top of anything taller than the window. If the content ever
+     does outgrow it, the lightbox scrolls from the top instead. */
   .lightbox {
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
-    padding: 2rem 5.5rem;
+    padding: 2rem 4.5rem;
+    overflow-y: auto;
   }
 
   .lightbox-figure {
     display: grid;
-    grid-template-columns: auto 22rem;
+    grid-template-columns: auto 20rem;
     align-items: start;
-    gap: 3rem;
+    gap: 2.5rem;
     width: auto;
     max-width: 100%;
+    margin-block: auto;
     padding: 0;
     overflow: visible;
   }
 
-  .lightbox-image {
-    max-width: calc(100vw - 11rem - 22rem - 3rem);
-    max-height: calc(100vh - 4rem);
-    max-height: calc(100dvh - 4rem);
+  .lightbox-media {
+    align-items: flex-start;
+    margin: 0;
+  }
+
+  .lightbox-hint,
+  .lightbox-thumbs {
+    padding-inline: 0;
+  }
+
+  .lightbox-stage {
+    width: auto;
+  }
+
+  /* 68vw unless the text column and the arrows' clearance need it back;
+     88vh unless the hint and strip underneath need it, so it always fits. */
+  .lightbox-stage img {
+    width: auto;
+    max-width: min(68vw, calc(100vw - 9rem - 20rem - 2.5rem));
+    max-height: min(88vh, calc(100vh - var(--lightbox-reserve)));
+    max-height: min(88dvh, calc(100dvh - var(--lightbox-reserve)));
+    object-fit: fill;
   }
 
   /* The half-rem of padding gives focus rings room inside the scroll box;
@@ -1004,22 +1382,21 @@ section {
 
 /* ---------- Footer ---------- */
 
+/* Matches the header: see-through burgundy, so the painting layer glows
+   behind the page's frame at both ends. Same 92% as the header, for the
+   same logo contrast reason. */
 .site-footer {
   margin-top: 4rem;
   padding: 3rem 1.5rem 2.5rem;
-  background: var(--burgundy);
+  background: rgba(107, 31, 46, 0.92);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   color: var(--parchment);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1.25rem;
   text-align: center;
-}
-
-.footer-wordmark {
-  font-family: var(--font-display);
-  font-size: 2rem;
-  font-weight: 700;
 }
 
 .footer-links,
@@ -1040,8 +1417,15 @@ section {
   text-underline-offset: 4px;
 }
 
-.site-footer a:hover {
-  color: var(--gold);
+.site-footer a:hover,
+.site-footer a:focus-visible {
+  color: var(--gold-light);
+}
+
+.site-footer a:focus-visible {
+  outline: 3px solid var(--gold-light);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 .footer-link-muted {
@@ -1049,12 +1433,14 @@ section {
   align-items: center;
   min-height: 44px;
   padding: 0 0.5rem;
-  /* 55% parchment lands at 4.04:1 on the footer's burgundy, under the 4.5:1
-     AA needs at this size; 62% measures 4.73:1. */
-  color: color-mix(in srgb, var(--parchment) 62%, transparent);
+  /* On the see-through footer, with the painting glowing through, 62%
+     parchment drops to 3.8:1; 76% holds 4.8:1, over the 4.5:1 AA needs. */
+  color: color-mix(in srgb, var(--parchment) 76%, transparent);
 }
 
+/* 76% for the same reason as the muted links: 70% fell to 4.4:1 once the
+   footer went see-through. */
 .footer-copy {
   font-size: 0.85rem;
-  color: color-mix(in srgb, var(--parchment) 70%, transparent);
+  color: color-mix(in srgb, var(--parchment) 76%, transparent);
 }
