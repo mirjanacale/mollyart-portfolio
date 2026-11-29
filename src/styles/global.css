@@ -1136,8 +1136,8 @@ section {
   background: var(--burgundy-dark);
 }
 
-/* Sold: the buy button's outline twin, opening an email instead of the shop. */
-.enquire-button {
+/* Sold: the buy button's outline twin, pointing to what is still for sale. */
+.shop-button {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -1152,12 +1152,12 @@ section {
   border-radius: 2px;
 }
 
-.enquire-button:hover {
+.shop-button:hover {
   background: color-mix(in srgb, var(--gold) 14%, transparent);
 }
 
 .buy-button:focus-visible,
-.enquire-button:focus-visible {
+.shop-button:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 3px;
 }

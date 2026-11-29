@@ -17,7 +17,7 @@ export interface Painting {
       shows them beside the year with the centimetre conversion. */
   size: { width: number; height: number };
   /** Sold works show a corner label on the grid and rotunda, and swap the
-      lightbox's buy button for an email enquiry. */
+      lightbox's buy button for a link to the shop's other work. */
   status: PaintingStatus;
   /** One line about the work, shown under the year in the lightbox */
   description: string;

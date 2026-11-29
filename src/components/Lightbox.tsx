@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Painting } from '../data/paintings';
-import { CONTACT_EMAIL, MOLLAVIE_URL } from '../data/site';
+import { MOLLAVIE_URL } from '../data/site';
 import { ZoomableImage } from './ZoomableImage';
 
 /** One view in the lightbox: the full painting, or one of its close-ups. */
@@ -227,12 +227,12 @@ export function Lightbox({ paintings, index, onClose, onNavigate }: LightboxProp
             </span>
             {sold ? (
               <a
-                className="enquire-button"
-                href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-                  `Enquiry about work like ${painting.title}`,
-                )}`}
+                className="shop-button"
+                href={MOLLAVIE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                Enquire about similar work
+                See available paintings
               </a>
             ) : (
               <a
