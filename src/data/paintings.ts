@@ -47,9 +47,9 @@ const DETAILS = '/images/paintings/details';
 
 // Adding a painting: from one photo cropped to the canvas edges, export
 // public/paintings/<id>-full.webp (2400px long side) and <id>-medium.webp
-// (900px), then add one entry here. Becoming, Blue Whisper and The Truth follow
-// this; the other four still point at their older shop photos until new ones
-// replace them. Order below is the order on the wall; every painting gets an
+// (900px), then add one entry here. Becoming, Blue Whisper, The Truth and Green
+// Muse follow this; the other three still point at their older shop photos until
+// new ones replace them. Order below is the order on the wall; every painting gets an
 // identically sized tile, so position carries no emphasis.
 export const paintings: Painting[] = [
   {
@@ -101,16 +101,17 @@ export const paintings: Painting[] = [
     title: 'Green Muse',
     year: 2025,
     medium: 'Acrylic on canvas',
-    size: { width: 36, height: 30 },
+    size: { width: 22, height: 26 },
     status: 'available',
     description: 'The green kept moving until it settled where it wanted to be.',
+    // The photo is 1590 × 1878, under the 2400px target, so full is its native size.
     image: {
-      full: '/paintings/green-muse-full.jpg',
-      medium: '/paintings/green-muse.webp',
+      full: '/paintings/green-muse-full.webp',
+      medium: '/paintings/green-muse-medium.webp',
     },
-    aspectRatio: '1600 / 1333',
+    aspectRatio: '1590 / 1878',
     featuredInHero: true,
-    // TEST: stand-in crops of the 1600px shop photo; soft until real close-ups replace them.
+    // TEST: stand-in crops of the old 1600px shop photo; soft until real close-ups replace them.
     details: [
       `${DETAILS}/green-muse-detail-1.webp`,
       `${DETAILS}/green-muse-detail-2.webp`,
