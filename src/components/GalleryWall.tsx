@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
 import type { Painting } from '../data/paintings';
 import { useAutoRotate } from '../hooks/useAutoRotate';
+import { SoldLabel } from './SoldLabel';
 
 interface GalleryWallProps {
   paintings: Painting[];
@@ -21,6 +22,7 @@ interface WallPaintingProps {
 
 function WallPainting({ painting, className, style, onOpen, onFocus }: WallPaintingProps) {
   const [failed, setFailed] = useState(false);
+  const sold = painting.status === 'sold';
 
   return (
     <button
@@ -29,8 +31,9 @@ function WallPainting({ painting, className, style, onOpen, onFocus }: WallPaint
       style={style}
       onClick={onOpen}
       onFocus={onFocus}
-      aria-label={`Open ${painting.title}`}
+      aria-label={`Open ${painting.title}${sold ? ' (sold)' : ''}`}
     >
+      {sold && <SoldLabel />}
       {failed ? (
         <span className="wall-fallback">{painting.title}</span>
       ) : (

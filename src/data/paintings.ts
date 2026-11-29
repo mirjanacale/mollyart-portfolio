@@ -16,7 +16,8 @@ export interface Painting {
   /** Dimensions of the physical work in inches, width × height. The lightbox
       shows them beside the year with the centimetre conversion. */
   size: { width: number; height: number };
-  /** Sold works swap the buy button for an enquiry link. */
+  /** Sold works show a corner label on the grid and rotunda, and swap the
+      lightbox's buy button for an email enquiry. */
   status: PaintingStatus;
   /** One line about the work, shown under the year in the lightbox */
   description: string;
@@ -43,7 +44,7 @@ const DETAILS = '/images/paintings/details';
 // PLACEHOLDER COPY: every `size` and `description` below is a stand-in for
 // Mirjana to replace. Sizes are proportioned to each image's aspect ratio so
 // the layout reads correctly, but none of them are measured. Every `status`
-// is 'available' until she marks a sale.
+// is 'available' unless the work has sold.
 
 // Adding a painting: from one photo cropped to the canvas edges, export
 // public/paintings/<id>-full.webp (2400px long side) and <id>-medium.webp
@@ -104,7 +105,7 @@ export const paintings: Painting[] = [
     year: 2025,
     medium: 'Acrylic on canvas',
     size: { width: 22, height: 26 },
-    status: 'available',
+    status: 'sold',
     description: 'The green kept moving until it settled where it wanted to be.',
     // The photo is 1590 × 1878, under the 2400px target, so full is its native size.
     image: {

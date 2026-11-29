@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Painting } from '../data/paintings';
-import { MOLLAVIE_URL } from '../data/site';
+import { CONTACT_EMAIL, MOLLAVIE_URL } from '../data/site';
 import { ZoomableImage } from './ZoomableImage';
 
 /** One view in the lightbox: the full painting, or one of its close-ups. */
@@ -222,11 +222,16 @@ export function Lightbox({ paintings, index, onClose, onNavigate }: LightboxProp
           {showFullFailed && <p className="lightbox-note">Image unavailable at full size</p>}
 
           <div className="lightbox-availability">
-            <span className="lightbox-status">{sold ? 'Sold' : 'Available'}</span>
+            <span className={`lightbox-status${sold ? ' is-sold' : ''}`}>
+              {sold ? 'Sold' : 'Available'}
+            </span>
             {sold ? (
-              // Contact details live in About; closing first lets the page
-              // underneath scroll there instead of staying locked.
-              <a className="lightbox-enquire" href="#about" onClick={onClose}>
+              <a
+                className="enquire-button"
+                href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
+                  `Enquiry about work like ${painting.title}`,
+                )}`}
+              >
                 Enquire about similar work
               </a>
             ) : (

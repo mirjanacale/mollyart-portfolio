@@ -21,6 +21,8 @@
   --green: #639922;
   --ink: #2e1c1e;
   --ink-soft: #584843;
+  /* The sold dot only: a small mark, never text or a fill. */
+  --sold: #b3262e;
 
   --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
   --font-body: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
@@ -614,7 +616,8 @@ section {
 }
 
 .wall-static .wall-plane {
-  position: static;
+  /* Relative, not static, so a sold label can pin to the frame's corner. */
+  position: relative;
   flex: 0 0 auto;
   width: 150px;
   transform: none;
@@ -722,6 +725,7 @@ section {
    the square inside an even parchment mount, so nothing but the mount shows
    around it; the lightbox shows the whole work uncropped. */
 .painting-frame {
+  position: relative;
   display: block;
   width: 100%;
   aspect-ratio: 1;
@@ -746,6 +750,43 @@ section {
 
 .painting-frame img.is-loaded {
   opacity: 1;
+}
+
+/* Sold mark: a parchment tag pinned inside the painting's top-right corner,
+   small enough to read as a gallery label rather than a badge. Cinzel's
+   lowercase are small capitals, so "Sold" sets as small caps on its own. */
+.sold-label {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.35em 0.65em;
+  background: color-mix(in srgb, var(--parchment) 92%, transparent);
+  font-family: var(--font-logo-name);
+  font-weight: 500;
+  font-size: 0.7rem;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.sold-label::before {
+  content: '';
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: var(--sold);
+}
+
+/* On the rotunda the tag scales with the frame, sitting just inside the mat. */
+.wall-plane .sold-label {
+  top: calc(var(--mat) + 0.4rem);
+  right: calc(var(--mat) + 0.4rem);
+  font-size: clamp(0.56rem, calc(var(--plane-width) * 0.022), 0.78rem);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1062,6 +1103,20 @@ section {
   color: color-mix(in srgb, var(--parchment) 85%, transparent);
 }
 
+.lightbox-status.is-sold {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lightbox-status.is-sold::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sold);
+}
+
 .buy-button {
   display: inline-flex;
   align-items: center;
@@ -1081,25 +1136,28 @@ section {
   background: var(--burgundy-dark);
 }
 
-/* Sold: no button, just a quiet line pointing to the contact details. */
-.lightbox-enquire {
+/* Sold: the buy button's outline twin, opening an email instead of the shop. */
+.enquire-button {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-style: italic;
+  padding: 0 1.5rem;
+  border: 1px solid var(--gold);
   color: var(--parchment);
-  text-decoration-color: var(--gold);
-  text-underline-offset: 5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.82rem;
+  text-decoration: none;
+  border-radius: 2px;
 }
 
-.lightbox-enquire:hover {
-  color: var(--gold);
+.enquire-button:hover {
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
 }
 
 .buy-button:focus-visible,
-.lightbox-enquire:focus-visible {
+.enquire-button:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 3px;
 }

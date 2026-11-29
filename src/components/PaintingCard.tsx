@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { Painting } from '../data/paintings';
 import { useScrollReveal } from '../hooks/useScrollReveal';
+import { SoldLabel } from './SoldLabel';
 
 interface PaintingCardProps {
   painting: Painting;
@@ -13,6 +14,7 @@ export function PaintingCard({ painting, revealDelay, onOpen }: PaintingCardProp
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const ref = useScrollReveal<HTMLElement>();
+  const sold = painting.status === 'sold';
 
   return (
     <figure
@@ -27,8 +29,9 @@ export function PaintingCard({ painting, revealDelay, onOpen }: PaintingCardProp
         type="button"
         className="painting-frame"
         onClick={onOpen}
-        aria-label={`View ${painting.title} larger`}
+        aria-label={`View ${painting.title} larger${sold ? ' (sold)' : ''}`}
       >
+        {sold && <SoldLabel />}
         {failed ? (
           <span className="painting-fallback">
             <span>{painting.title}</span>
