@@ -48,10 +48,10 @@ const DETAILS = '/images/paintings/details';
 
 // Adding a painting: from one photo cropped to the canvas edges, export
 // public/paintings/<id>-full.webp (2400px long side) and <id>-medium.webp
-// (900px), then add one entry here. Becoming, Blue Whisper, The Truth and Green
-// Muse follow this; the other three still point at their older shop photos until
-// new ones replace them. Order below is the order on the wall; every painting gets an
-// identically sized tile, so position carries no emphasis.
+// (900px), then add one entry here. Becoming, Blue Whisper, The Truth, Green
+// Muse and One follow this; the other two still point at their older shop
+// photos until new ones replace them. Order below is the order on the wall;
+// every painting gets an identically sized tile, so position carries no emphasis.
 export const paintings: Painting[] = [
   {
     id: 'becoming',
@@ -150,18 +150,24 @@ export const paintings: Painting[] = [
     title: 'One',
     year: 2025,
     medium: 'Acrylic on canvas',
-    size: { width: 30, height: 40 },
-    status: 'available',
+    size: { width: 24, height: 38 },
+    status: 'sold',
     description: 'A single figure, painted without a reference photo.',
     image: {
-      full: '/paintings/one-full.jpg',
-      medium: '/paintings/one.webp',
+      full: '/paintings/one-full.webp',
+      medium: '/paintings/one-medium.webp',
     },
-    aspectRatio: '3 / 4',
+    aspectRatio: '2142 / 3389',
+    // Tall enough that a centred square would sit on the edge of her face.
+    imagePosition: 'center top',
     featuredInHero: true,
-    // TEST: stand-in crops (curls, gold leaf); the source photo is low-res,
-    // so these are softer than real close-ups will be.
-    details: [`${DETAILS}/one-detail-1.webp`, `${DETAILS}/one-detail-2.webp`],
+    // TEST: stand-in crops of the full photo (red curls, gold damask, the
+    // raised hand) until real close-up photos replace them.
+    details: [
+      `${DETAILS}/one-detail-1.webp`,
+      `${DETAILS}/one-detail-2.webp`,
+      `${DETAILS}/one-detail-3.webp`,
+    ],
   },
   {
     id: 'freedom',
