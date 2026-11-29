@@ -90,10 +90,12 @@ export const paintings: Painting[] = [
     // The square card would otherwise cut through her halo and forehead.
     imagePosition: 'center top',
     featuredInHero: true,
-    // TEST: stand-in crops of the old 1600px shop photo; soft until real close-ups replace them.
+    // TEST: stand-in crops of the full photo (gold halo, face, chest damask)
+    // until real close-up photos replace them.
     details: [
       `${DETAILS}/the-truth-detail-1.webp`,
       `${DETAILS}/the-truth-detail-2.webp`,
+      `${DETAILS}/the-truth-detail-3.webp`,
     ],
   },
   {
@@ -111,7 +113,8 @@ export const paintings: Painting[] = [
     },
     aspectRatio: '1590 / 1878',
     featuredInHero: true,
-    // TEST: stand-in crops of the old 1600px shop photo; soft until real close-ups replace them.
+    // TEST: stand-in crops of the full photo (eyes, stencilled hair, skin
+    // impasto) until real close-up photos replace them.
     details: [
       `${DETAILS}/green-muse-detail-1.webp`,
       `${DETAILS}/green-muse-detail-2.webp`,
