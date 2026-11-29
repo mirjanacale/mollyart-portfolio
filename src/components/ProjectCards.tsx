@@ -1,7 +1,37 @@
 import { useState } from 'react';
-import type { Project } from '../data/projects';
+import type { Project, ProjectBadge } from '../data/projects';
 import { projects } from '../data/projects';
 import { useScrollReveal } from '../hooks/useScrollReveal';
+
+/** Sits beside the card's link rather than inside it, since a linked badge
+    can't nest inside the card's own <a>. Unlinked, it lets clicks fall
+    through to the card. Hidden if the file fails rather than leaving a gap. */
+function Badge({ badge }: { badge: ProjectBadge }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+
+  const img = (
+    <img
+      src={badge.imageSrc}
+      alt={badge.alt}
+      loading="lazy"
+      onError={() => {
+        setFailed(true);
+        if (import.meta.env.DEV) {
+          console.error(`Project badge failed to load: ${badge.imageSrc}`);
+        }
+      }}
+    />
+  );
+
+  return badge.url ? (
+    <a className="project-badge" href={badge.url} target="_blank" rel="noopener noreferrer">
+      {img}
+    </a>
+  ) : (
+    <span className="project-badge project-badge--static">{img}</span>
+  );
+}
 
 function ProjectCard({ project }: { project: Project }) {
   const [imageFailed, setImageFailed] = useState(false);
@@ -32,7 +62,7 @@ function ProjectCard({ project }: { project: Project }) {
   );
 
   return (
-    <div ref={ref} className="reveal">
+    <div ref={ref} className={`project-item${project.badge ? ' project-item--badged' : ''} reveal`}>
       {project.url !== null ? (
         <a className="project-card" href={project.url} target="_blank" rel="noopener noreferrer">
           {inner}
@@ -40,6 +70,7 @@ function ProjectCard({ project }: { project: Project }) {
       ) : (
         <div className="project-card project-card--unlinked">{inner}</div>
       )}
+      {project.badge && <Badge badge={project.badge} />}
     </div>
   );
 }

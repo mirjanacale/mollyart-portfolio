@@ -1366,13 +1366,88 @@ section {
   cursor: default;
 }
 
+/* Anchors the badge, which is the card's sibling, not its child. */
+.project-item {
+  position: relative;
+}
+
+/* The badge file has transparent margin around its circle (81% of the
+   width), so the box is sized for a ~56px circle on mobile, ~72px above.
+   drop-shadow follows the circle's edge, not the square box. */
+.project-badge {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 1;
+  display: block;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+}
+
+.project-badge img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.5));
+}
+
+.project-badge--static {
+  pointer-events: none;
+}
+
+.project-badge:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 0;
+}
+
+@media (min-width: 768px) {
+  .project-badge {
+    width: 88px;
+    height: 88px;
+  }
+}
+
+/* The scrim rides on the text block itself, fading in 2.5rem above the
+   title, so it grows with a long tagline. Screenshots carry their own
+   headlines, and the card title must never sit on top of them unshaded. */
 .project-text {
   position: absolute;
   inset: auto 0 0 0;
   display: flex;
   flex-direction: column;
-  padding: 1.25rem;
+  padding: var(--text-clear, 3.75rem) 1.25rem 1.25rem;
+  background: linear-gradient(
+    180deg,
+    rgba(15, 8, 12, 0) 0,
+    rgba(15, 8, 12, 0.78) var(--scrim-fade, 2.5rem),
+    rgba(15, 8, 12, 0.9) 100%
+  );
   color: var(--parchment);
+}
+
+/* Phones: the 16:10 card is too short for a long tagline, so the text joins
+   the flow and 16:10 becomes a minimum the card can grow past. That needs
+   overflow: clip — hidden makes a scroll container, which aspect-ratio
+   won't grow to fit its content. A badged card starts its text below the
+   badge (0.5rem inset + 68px + a gap) and fades its scrim in later so the
+   screenshot still shows behind the badge. */
+@media (max-width: 767px) {
+  .project-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: clip;
+  }
+
+  .project-text {
+    position: relative;
+  }
+
+  .project-item--badged {
+    --text-clear: calc(0.5rem + 68px + 0.75rem);
+    --scrim-fade: 4.5rem;
+  }
 }
 
 .project-name {
