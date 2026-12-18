@@ -125,7 +125,7 @@ export const paintings: Painting[] = [
     title: 'Blue Whisper',
     medium: 'Acrylic on canvas',
     size: { width: 50, height: 60 },
-    status: 'available',
+    status: 'sold',
     description:
       'Some feelings are too quiet to say out loud. This piece lives in that softer place, calm on the surface with something deeper underneath. It asks you to come closer and listen.',
     // The photo is 1590 × 2135, under the 2400px target, so full is its native size.
