@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Painting } from '../data/paintings';
 import { MOLLAVIE_URL, SHOP_ENABLED, enquiryMailto } from '../data/site';
+import { Dimensions } from './Dimensions';
 import { ZoomableImage } from './ZoomableImage';
 
 /** One view in the lightbox: the full painting, or one of its close-ups. */
@@ -19,24 +20,7 @@ interface LightboxProps {
 }
 
 const SWIPE_THRESHOLD = 50;
-const CM_PER_INCH = 2.54;
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-/** "80 × 110 cm (31.5 × 43.3 in)" — each half kept unbroken so a narrow
-    column wraps between them, never inside one. */
-function Dimensions({ size }: { size: NonNullable<Painting['size']> }) {
-  const inches = (cm: number) => (cm / CM_PER_INCH).toFixed(1);
-  return (
-    <>
-      <span className="lightbox-nowrap">
-        {size.width} × {size.height} cm
-      </span>{' '}
-      <span className="lightbox-nowrap">
-        ({inches(size.width)} × {inches(size.height)} in)
-      </span>
-    </>
-  );
-}
 
 export function Lightbox({ paintings, index, onClose, onNavigate }: LightboxProps) {
   const painting = paintings[index];

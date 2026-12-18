@@ -865,6 +865,139 @@ section {
   margin-top: 0.15rem;
 }
 
+/* ---------- In the Light (videos) ---------- */
+
+/* Each video sits in the same parchment mount as a gallery card, with a gold
+   hairline at the picture's edge. The window takes the video's own shape, so
+   nothing is cropped. Phone: stacked, full width. */
+.film-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+}
+
+.film {
+  margin: 0;
+  padding: 0.75rem;
+  background: var(--parchment-deep);
+  box-shadow: var(--shadow-painting);
+}
+
+.film-window {
+  position: relative;
+  aspect-ratio: var(--film-ratio);
+  overflow: hidden;
+  background: var(--parchment-deep);
+  outline: 1px solid var(--gold);
+}
+
+/* The window already has the video's proportions; cover only hides the
+   sub-pixel slivers that rounding would otherwise leave at the edges. */
+.film-window video,
+.film-window img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 600ms ease-out;
+}
+
+/* Museum label: the lightbox's label set for the cream mount. The medium
+   line takes --brown-deep, as on the gallery cards, because --gold as small
+   text on the mount is only ~1.9:1; the rule keeps the gold. */
+.film-label {
+  display: flex;
+  flex-direction: column;
+  max-width: 36rem;
+  padding: 1.25rem 0.5rem 0.5rem;
+}
+
+.film-medium {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--brown-deep);
+}
+
+.film-title {
+  margin-top: 0.3rem;
+  font-size: 1.75rem;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.film-size {
+  margin: 0.45rem 0 0;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+
+.film-rule {
+  width: 3rem;
+  margin: 1rem 0;
+  border: none;
+  border-top: 1px solid var(--gold);
+}
+
+.film-description {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.film-missing {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 1rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-style: italic;
+  color: var(--brown);
+  text-align: center;
+}
+
+/* One row. Each frame's content box grows in proportion to its width per
+   unit of height (flex-basis 0, content-box so the mount padding stays out
+   of the share), which brings both pictures to the same height and fills the
+   gallery's width exactly. The mounts stretch to the taller label, so both
+   end on one line and the labels start on one line under the pictures. */
+@media (min-width: 768px) {
+  .film-row {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 2.5rem;
+  }
+
+  .film {
+    box-sizing: content-box;
+    flex: var(--film-share) 1 0;
+    min-width: 0;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .film:hover .film-window video,
+  .film:hover .film-window img {
+    transform: scale(1.03);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-window video,
+  .film-window img {
+    transition: none;
+  }
+}
+
 /* ---------- Lightbox ---------- */
 
 /* Phone and tablet: one scrolling column under a fixed top bar that holds the
@@ -1084,7 +1217,7 @@ section {
   color: color-mix(in srgb, var(--parchment) 72%, transparent);
 }
 
-.lightbox-nowrap {
+.nowrap {
   white-space: nowrap;
 }
 
