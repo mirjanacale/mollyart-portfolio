@@ -90,7 +90,7 @@ export function Lightbox({ paintings, index, onClose, onNavigate }: LightboxProp
     {
       src: showFullFailed ? painting.image.medium : painting.image.full,
       thumb: painting.image.medium,
-      alt: painting.title,
+      alt: painting.alt ?? painting.title,
       label: 'Full painting',
     },
     ...(painting.details ?? []).map((src, i) => ({

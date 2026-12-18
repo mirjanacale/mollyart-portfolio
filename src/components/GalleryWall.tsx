@@ -41,7 +41,7 @@ function WallPainting({ painting, className, style, onOpen, onFocus }: WallPaint
         // is contained inside it, matted by the frame's parchment ground.
         <img
           src={painting.image.medium}
-          alt={painting.title}
+          alt={painting.alt ?? painting.title}
           draggable={false}
           onError={() => {
             setFailed(true);

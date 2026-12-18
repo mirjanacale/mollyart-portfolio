@@ -39,7 +39,7 @@ export function PaintingCard({ painting, revealDelay, onOpen }: PaintingCardProp
         ) : (
           <img
             src={painting.image.medium}
-            alt={painting.title}
+            alt={painting.alt ?? painting.title}
             loading="lazy"
             className={loaded ? 'is-loaded' : undefined}
             style={painting.imagePosition ? { objectPosition: painting.imagePosition } : undefined}

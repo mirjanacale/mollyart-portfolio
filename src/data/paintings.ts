@@ -11,6 +11,9 @@ export interface PaintingImage {
 export interface Painting {
   id: string;
   title: string;
+  /** Describes the image for screen readers on the grid, rotunda and
+      lightbox. Omit and the title is used. */
+  alt?: string;
   medium: string;
   /** Dimensions of the physical work in centimetres, width × height. The
       lightbox shows them under the title with the inch conversion. Omit while
@@ -41,14 +44,15 @@ export interface Painting {
 
 const DETAILS = '/images/paintings/details';
 
-// Sizes and descriptions are Mirjana's own. Eyes of the Wild has no size
-// until it is measured. Every `status` is 'available' unless the work has sold.
+// Sizes and descriptions are Mirjana's own. Every `status` is 'available'
+// unless the work has sold.
 
 // Adding a painting: from one photo cropped to the canvas edges, export
 // public/paintings/<id>-full.webp (2400px long side) and <id>-medium.webp
 // (900px), then add one entry here. Becoming, Blue Whisper, The Truth Within, Green
-// Muse and One follow this; the other two still point at their older shop
-// photos until new ones replace them. Order below is the order on the wall;
+// Muse and One follow this. Freedom still points at its older shop photo, and
+// Red Rose's photo is a framed room shot rather than a canvas crop. Order below
+// is the order on the wall;
 // every painting gets an identically sized tile, so position carries no emphasis.
 export const paintings: Painting[] = [
   {
@@ -189,23 +193,27 @@ export const paintings: Painting[] = [
     ],
   },
   {
-    id: 'eyes-of-the-wild',
-    title: 'Eyes of the Wild',
-    medium: 'Acrylic on canvas',
+    id: 'red-rose',
+    title: 'Red Rose',
+    alt: 'Red Rose: a woman with red braided hair surrounded by roses, in warm reds and pinks, in a black frame',
+    medium: 'Acrylic on canvas, framed',
+    size: { width: 50, height: 60 },
     status: 'available',
     description:
-      'Wild eyes look straight back at you, steady and unafraid. The painting is about instinct, the part of us that knows before we think. It is a reminder that something untamed still lives in all of us.',
+      'Painted in warm reds and pinks, she turns her gaze somewhere just past you, braids falling over her shoulder. Roses bloom in the texture around her, soft, bright and full of life.',
+    // The photo is 1199 × 1312, under the 2400px target, so full is its native size.
     image: {
-      full: '/paintings/eyes-of-the-wild-full.jpg',
-      medium: '/paintings/eyes-of-the-wild.webp',
+      full: '/paintings/red-rose-full.webp',
+      medium: '/paintings/red-rose-medium.webp',
     },
-    aspectRatio: '3 / 2',
+    aspectRatio: '1199 / 1312',
     featuredInHero: true,
-    // TEST: stand-in crops of the 1600px shop photo; soft until real close-ups replace them.
+    // Real close-ups, 1600px on the long side.
     details: [
-      `${DETAILS}/eyes-of-the-wild-detail-1.webp`,
-      `${DETAILS}/eyes-of-the-wild-detail-2.webp`,
-      `${DETAILS}/eyes-of-the-wild-detail-3.webp`,
+      `${DETAILS}/red-rose-detail-1.webp`,
+      `${DETAILS}/red-rose-detail-2.webp`,
+      `${DETAILS}/red-rose-detail-3.webp`,
+      `${DETAILS}/red-rose-detail-4.webp`,
     ],
   },
 ];
