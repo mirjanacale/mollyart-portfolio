@@ -1,5 +1,7 @@
 import { paintings } from '../data/paintings';
+import { SHOP_ENABLED } from '../data/site';
 import { PaintingCard } from './PaintingCard';
+import { ShopNotice } from './ShopNotice';
 
 interface GalleryProps {
   onOpen: (index: number) => void;
@@ -12,6 +14,7 @@ export function Gallery({ onOpen }: GalleryProps) {
         <span className="eyebrow">Original works</span>
         <h2>Paintings</h2>
       </div>
+      {!SHOP_ENABLED && <ShopNotice />}
       <div className="gallery-wall">
         {paintings.map((painting, i) => (
           <PaintingCard

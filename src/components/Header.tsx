@@ -1,4 +1,4 @@
-import { MOLLAVIE_URL } from '../data/site';
+import { MOLLAVIE_URL, SHOP_ENABLED } from '../data/site';
 import { Logo } from './Logo';
 
 export function Header() {
@@ -7,9 +7,15 @@ export function Header() {
       <Logo />
       <nav aria-label="Main">
         <a href="#paintings">Gallery</a>
-        <a href={MOLLAVIE_URL} target="_blank" rel="noopener noreferrer">
-          Shop
-        </a>
+        {SHOP_ENABLED ? (
+          <a href={MOLLAVIE_URL} target="_blank" rel="noopener noreferrer">
+            Shop
+          </a>
+        ) : (
+          // The shop is closed: land on the Paintings section, where the
+          // "coming soon" note sits under the heading.
+          <a href="#paintings">Shop</a>
+        )}
         <a href="#projects">Projects</a>
         <a href="#about">About</a>
       </nav>

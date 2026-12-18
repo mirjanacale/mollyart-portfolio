@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Painting } from '../data/paintings';
-import { MOLLAVIE_URL } from '../data/site';
+import { MOLLAVIE_URL, SHOP_ENABLED, enquiryMailto } from '../data/site';
 import { ZoomableImage } from './ZoomableImage';
 
 /** One view in the lightbox: the full painting, or one of its close-ups. */
@@ -225,16 +225,27 @@ export function Lightbox({ paintings, index, onClose, onNavigate }: LightboxProp
             <span className={`lightbox-status${sold ? ' is-sold' : ''}`}>
               {sold ? 'Sold' : 'Available'}
             </span>
+            {/* SHOP_ENABLED off: the same two buttons, same classes, as email
+                enquiries instead of shop links. */}
             {sold ? (
-              <a
-                className="shop-button"
-                href={MOLLAVIE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                See available paintings
-              </a>
-            ) : (
+              SHOP_ENABLED ? (
+                <a
+                  className="shop-button"
+                  href={MOLLAVIE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  See available paintings
+                </a>
+              ) : (
+                <a
+                  className="shop-button"
+                  href={enquiryMailto(`Enquiry about work similar to ${painting.title}`)}
+                >
+                  Enquire about similar work
+                </a>
+              )
+            ) : SHOP_ENABLED ? (
               <a
                 className="buy-button"
                 href={MOLLAVIE_URL}
@@ -242,6 +253,10 @@ export function Lightbox({ paintings, index, onClose, onNavigate }: LightboxProp
                 rel="noopener noreferrer"
               >
                 Buy on Mollavie
+              </a>
+            ) : (
+              <a className="buy-button" href={enquiryMailto(`Enquiry about ${painting.title}`)}>
+                Enquire
               </a>
             )}
           </div>

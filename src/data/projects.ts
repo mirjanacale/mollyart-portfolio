@@ -26,6 +26,8 @@ export interface Project {
    */
   imagePosition?: string;
   badge?: ProjectBadge;
+  /** Hidden while SHOP_ENABLED is off, for a card that points at the shop. */
+  requiresShop?: boolean;
 }
 
 export const projects: Project[] = [
@@ -35,6 +37,7 @@ export const projects: Project[] = [
     tagline: "Molly's online art shop — original paintings, shipped worldwide.",
     url: MOLLAVIE_URL,
     imageSrc: '/projects/mollavie.webp',
+    requiresShop: true,
   },
   {
     id: 'mollyfinishart',
