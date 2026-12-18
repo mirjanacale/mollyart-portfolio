@@ -1,4 +1,4 @@
-import { MOLLAVIE_URL } from './site';
+import { MOLLAVIE_URL, SHOP_ENABLED } from './site';
 
 /** An award mark pinned to the card's top-right corner, over the screenshot. */
 export interface ProjectBadge {
@@ -26,7 +26,8 @@ export interface Project {
    */
   imagePosition?: string;
   badge?: ProjectBadge;
-  /** Hidden while SHOP_ENABLED is off, for a card that points at the shop. */
+  /** Hidden from the cards and the footer while SHOP_ENABLED is off, for a
+      project that points at the shop. */
   requiresShop?: boolean;
 }
 
@@ -69,3 +70,9 @@ export const projects: Project[] = [
     imageSrc: '/projects/developer.webp',
   },
 ];
+
+/** The projects on show: the project cards and the footer links both read
+    this, so a shop project disappears from both at once while the shop is off. */
+export const shownProjects: Project[] = projects.filter(
+  (project) => SHOP_ENABLED || !project.requiresShop,
+);

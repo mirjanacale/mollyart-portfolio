@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { Project, ProjectBadge } from '../data/projects';
-import { projects } from '../data/projects';
-import { SHOP_ENABLED } from '../data/site';
+import { shownProjects } from '../data/projects';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 
 /** Sits beside the card's link rather than inside it, since a linked badge
@@ -78,8 +77,6 @@ function ProjectCard({ project }: { project: Project }) {
 }
 
 export function ProjectCards() {
-  const shown = projects.filter((project) => SHOP_ENABLED || !project.requiresShop);
-
   return (
     <section id="projects" className="projects">
       <div className="section-heading">
@@ -87,8 +84,8 @@ export function ProjectCards() {
         <h2>More from Molly</h2>
       </div>
       {/* The desktop row takes one column per card, so hiding one leaves no gap. */}
-      <div className="project-grid" style={{ '--project-count': shown.length } as CSSProperties}>
-        {shown.map((project) => (
+      <div className="project-grid" style={{ '--project-count': shownProjects.length } as CSSProperties}>
+        {shownProjects.map((project) => (
           <ProjectCard key={project.id} project={project} />
         ))}
       </div>

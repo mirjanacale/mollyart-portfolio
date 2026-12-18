@@ -1,4 +1,4 @@
-import { projects } from '../data/projects';
+import { shownProjects } from '../data/projects';
 import { CONTACT_EMAIL, INSTAGRAM_URL } from '../data/site';
 import { Logo } from './Logo';
 
@@ -7,7 +7,7 @@ export function Footer() {
     <footer className="site-footer">
       <Logo align="center" />
       <nav className="footer-links" aria-label="Molly's projects">
-        {projects.map((project) =>
+        {shownProjects.map((project) =>
           project.url !== null ? (
             <a key={project.id} href={project.url} target="_blank" rel="noopener noreferrer">
               {project.name}

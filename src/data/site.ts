@@ -5,8 +5,9 @@ export const INSTAGRAM_URL = 'https://www.instagram.com/moly.art083/';
 /**
  * Off while the Mollavie shop is down. Then the lightbox's buy buttons become
  * email enquiries, the Paintings section shows a "coming soon" note, the
- * header's Shop link points to that note, and the Mollavie project card is
- * hidden. Set to true and every shop link returns exactly as before.
+ * header's Shop link points to that note, and the Mollavie project card and
+ * footer link are hidden. Set to true and every shop link returns exactly as
+ * before.
  */
 export const SHOP_ENABLED = false;
 
