@@ -27,3 +27,15 @@ No buy or shop code was deleted; it all sits behind the flag.
 `SHOP_ENABLED = true` in `src/data/site.ts`. That restores "Buy on Mollavie",
 "See available paintings", the header Shop link to Mollavie and the Mollavie
 project card, and removes the banner. Check that the shop URL loads first.
+
+## Pending / Future work
+
+### Shop: temporarily disabled (Dec 2026)
+- The Mollavie shop isn't connected yet, so SHOP_ENABLED = false in site.ts.
+- While it's off:
+  - Available paintings show an "Enquire" button that opens an email (mirjana083@gmail.com) with the painting title in the subject.
+  - Sold paintings show "Enquire about similar work" by email.
+  - A "Shop coming soon" banner shows at the top of the Paintings section.
+  - The "Shop" menu link points to that banner.
+  - The Mollavie project card is hidden.
+- TODO when the Mollavie project is finished and connected: set SHOP_ENABLED = true in site.ts. That brings back the "Buy on Mollavie" buttons, the Shop menu link, and the Mollavie card, and hides the banner. Then check that every Buy link works and goes to the right painting (right now it only goes to Mollavie's home page).
