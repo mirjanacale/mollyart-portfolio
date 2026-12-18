@@ -18,7 +18,7 @@ Deploy: static `dist/` output — on Vercel just import the repo, framework pres
 
 1. Drop two images into `public/paintings/`: a grid version (~800px wide, `.webp`)
    and a full version for the lightbox (`-full.jpg`).
-2. Add one entry to `src/data/paintings.ts` (title, year, medium, aspect ratio,
+2. Add one entry to `src/data/paintings.ts` (title, medium, aspect ratio,
    optional Mollavie URL). That's it — no other code changes.
 
 ## Content still needed from Mirjana
@@ -30,4 +30,4 @@ Deploy: static `dist/` output — on Vercel just import the repo, framework pres
 - [ ] MollyFinishArt, MollyColor, and developer-portfolio links + screenshots +
       one-liners in `src/data/projects.ts` (cards render unlinked until then).
 - [ ] Better painting photos (straight-on, daylight) to replace the shop images —
-      especially "The Truth" and "One", which are low-resolution on Mollavie.
+      especially "The Truth Within" and "One", which are low-resolution on Mollavie.

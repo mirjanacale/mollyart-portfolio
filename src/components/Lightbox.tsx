@@ -22,17 +22,17 @@ const SWIPE_THRESHOLD = 50;
 const CM_PER_INCH = 2.54;
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-/** "36 × 30 in (91 × 76 cm)" — each half kept unbroken so a narrow column
-    wraps between them, never inside one. */
-function Dimensions({ size }: { size: Painting['size'] }) {
-  const cm = (inches: number) => Math.round(inches * CM_PER_INCH);
+/** "80 × 110 cm (31.5 × 43.3 in)" — each half kept unbroken so a narrow
+    column wraps between them, never inside one. */
+function Dimensions({ size }: { size: NonNullable<Painting['size']> }) {
+  const inches = (cm: number) => (cm / CM_PER_INCH).toFixed(1);
   return (
     <>
       <span className="lightbox-nowrap">
-        {size.width} × {size.height} in
+        {size.width} × {size.height} cm
       </span>{' '}
       <span className="lightbox-nowrap">
-        ({cm(size.width)} × {cm(size.height)} cm)
+        ({inches(size.width)} × {inches(size.height)} in)
       </span>
     </>
   );
@@ -140,7 +140,7 @@ export function Lightbox({ paintings, index, onClose, onNavigate }: LightboxProp
       className="lightbox"
       role="dialog"
       aria-modal="true"
-      aria-label={`${painting.title}, ${painting.year}`}
+      aria-label={painting.title}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -214,9 +214,11 @@ export function Lightbox({ paintings, index, onClose, onNavigate }: LightboxProp
         <figcaption className="lightbox-text">
           <span className="lightbox-medium">{painting.medium}</span>
           <h2 className="lightbox-title">{painting.title}</h2>
-          <p className="lightbox-meta">
-            {painting.year} · <Dimensions size={painting.size} />
-          </p>
+          {painting.size && (
+            <p className="lightbox-meta">
+              <Dimensions size={painting.size} />
+            </p>
+          )}
           <hr className="lightbox-rule" />
           <p className="lightbox-description">{painting.description}</p>
           {showFullFailed && <p className="lightbox-note">Image unavailable at full size</p>}

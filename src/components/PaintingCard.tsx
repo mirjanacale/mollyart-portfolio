@@ -56,7 +56,6 @@ export function PaintingCard({ painting, revealDelay, onOpen }: PaintingCardProp
       <figcaption>
         <span className="painting-medium">{painting.medium}</span>
         <span className="painting-title">{painting.title}</span>
-        <span className="painting-year">{painting.year}</span>
       </figcaption>
     </figure>
   );
